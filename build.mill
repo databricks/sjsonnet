@@ -305,7 +305,7 @@ object sjsonnet extends Module {
     // demand into the task's sandboxed dest. The pinned SHA below is the single
     // source of truth — bump it here when upgrading the upstream library.
     def aklompBase64Repo = "https://github.com/aklomp/base64.git"
-    def aklompBase64Commit = "9e8ed65048ff0f703fad3deb03bf66ac7f78a4d7" // v0.5.2-26-g9e8ed65
+    def aklompBase64Commit = "1bb3b649affeda1ca9d6b69110fe9f02c533ba77" // v0.6.0
     def aklompBase64Source = Task {
       val cloneDir = Task.ctx().dest / "base64-src"
       os.remove.all(cloneDir)
