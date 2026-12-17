@@ -9,7 +9,7 @@ cancelable in Global := true
 val options = Seq("-Wconf:origin=scala.collection.compat.*:s", "-Xlint:all", "-release", "11", "-Yfuture-lazy-vals")
 
 lazy val commonSettings = Seq(
-  scalaVersion := "3.3.8",
+  scalaVersion := "3.3.9",
   scalacOptions ++= options,
   javacOptions ++= Seq("--release", "11")
 )
@@ -28,13 +28,13 @@ lazy val main = (project in file("sjsonnet"))
       "com.lihaoyi" %% "pprint" % "0.9.6",
       "com.lihaoyi" %% "ujson" % "4.4.3",
       "com.lihaoyi" %% "scalatags" % "0.13.1",
-      "com.lihaoyi" %% "os-lib" % "0.11.8",
+      "com.lihaoyi" %% "os-lib" % "0.11.10",
       "com.lihaoyi" %% "mainargs" % "0.7.8",
-      "at.yawk.lz4" % "lz4-java" % "1.14.1",
+      "at.yawk.lz4" % "lz4-java" % "1.16.0",
       "org.scala-lang.modules" %% "scala-collection-compat" % "2.14.0",
-      "org.tukaani" % "xz" % "1.11",
-      "org.yaml" % "snakeyaml" % "2.6",
-      "com.google.re2j" % "re2j" % "1.8"
+      "org.tukaani" % "xz" % "1.13",
+      "org.yaml" % "snakeyaml" % "2.7",
+      "com.google.re2j" % "re2j" % "1.9"
     ),
     libraryDependencies ++= Seq(
       "com.lihaoyi" %% "utest" % "0.9.5"
