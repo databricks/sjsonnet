@@ -580,10 +580,20 @@ class Parser(
   }
 
   def localExpr[$: P](currentDepth: Int): P[Expr] = {
+    val ctx = implicitly[P[?]]
     P(
       Pos ~~ bind(currentDepth + 1)
         .rep(min = 1, sep = ","./)
-        .map(s => if (s.isEmpty) null else s.toArray) ~ ";" ~ expr(currentDepth + 1)
+        .flatMapX { binds =>
+          val seen = collection.mutable.Set.empty[String]
+          binds.find(b => !seen.add(b.name)) match {
+            case Some(b) =>
+              ctx.cut = true
+              ctx.index = b.pos.offset
+              Fail.opaque("no duplicate local: " + b.name)
+            case None => Pass(binds.toArray)
+          }
+        } ~ ";" ~ expr(currentDepth + 1)
     ).map { case (pos, bind, ret) => Expr.LocalExpr(pos, bind, ret) }
   }
 
