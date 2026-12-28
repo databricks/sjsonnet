@@ -918,6 +918,14 @@ class Parser(
                * Otherwise the field value will be overriden by the multiple iterations of forspec
                */
               (lhs, comps) match {
+                case _ if exprs.length > preLocals.length + 1 + postLocals.length =>
+                  if (exprs.exists(_.isInstanceOf[Expr.Member.AssertStmt])) {
+                    Fail.opaque("object comprehension cannot have asserts")
+                  } else {
+                    Fail.opaque(
+                      "object comprehension must have a single field with a dynamic field name"
+                    )
+                  }
                 case (Val.Str(_, _), (Expr.ForSpec(_, _, Expr.Arr(_, values)), _))
                     if values.length > 1 =>
                   Fail.opaque(s"""no duplicate field: "${lhs.asInstanceOf[Val.Str].str}" """)
