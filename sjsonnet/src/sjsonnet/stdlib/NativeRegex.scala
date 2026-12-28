@@ -55,7 +55,11 @@ object NativeRegex extends AbstractFunctionModule {
     },
     "regexFullMatch" -> new Val.Builtin2("regexFullMatch", "pattern", "str") {
       override def evalRhs(pattern: Eval, str: Eval, ev: EvalScope, pos: Position): Val = {
-        regexPartialMatch(pos, s"^${pattern.value.asString}$$", str.value.asString)
+        val rawPattern = pattern.value.asString
+        // Validate the original pattern first: an unmatched closing paren in a malformed
+        // pattern could otherwise close the non-capturing group and escape the anchors.
+        Platform.getPatternFromCache(rawPattern)
+        regexPartialMatch(pos, s"^(?:$rawPattern)$$", str.value.asString)
       }
     },
     "regexGlobalReplace" -> new Val.Builtin3("regexGlobalReplace", "str", "pattern", "to") {
