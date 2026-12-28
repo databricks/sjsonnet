@@ -1,0 +1,3 @@
+sjsonnet.ParseError: Expected object comprehension must have a single field with a dynamic field name:1:46, found "}\n"
+    at [<root>].(error.parse_object_comp_extra_field.jsonnet:1:46)
+
