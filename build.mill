@@ -1,4 +1,4 @@
-//| mill-version: 1.4.1
+//| mill-version: 1.4.2
 //| mill-jvm-version: zulu:21
 //| mvnDeps:
 //| - com.lihaoyi::mill-contrib-jmh:$MILL_VERSION
@@ -95,7 +95,8 @@ trait SjsonnetCrossModule extends CrossScalaModule with ScalafmtModule {
         else Seq("-Wconf:msg=discarding unmoored doc comment:s")
       )
   trait CrossTests extends ScalaModule with TestModule.Utest {
-    def mvnDeps = Seq(mvn"com.lihaoyi::utest::0.9.5")
+    // `super` adds the Scala Native test interface, which has to match `scalaNativeVersion`
+    def mvnDeps = super.mvnDeps() ++ Seq(mvn"com.lihaoyi::utest::0.9.5")
     def testSandboxWorkingDir = false
   }
 }
@@ -276,7 +277,7 @@ object sjsonnet extends Module {
       with SjsonnetPublishModule
       with SjsonnetJvmNative {
     def moduleDir = super.moduleDir / os.up
-    def scalaNativeVersion = "0.5.13"
+    def scalaNativeVersion = "0.5.14"
     val sourceDirs = Seq(
       "src",
       "src-native",
@@ -286,13 +287,15 @@ object sjsonnet extends Module {
 
     def mvnDeps = super.mvnDeps() ++
       Seq(
-        mvn"com.github.lolgab::scala-native-crypto::0.4.0",
         mvn"org.virtuslab::scala-yaml::0.3.3"
       )
 
     def releaseMode = ReleaseMode.ReleaseFull
     def nativeLTO = LTO.Full
-    def nativeMultithreading = None
+    // Evaluation runs on a single thread. `None` detects that, but only until some dependency
+    // can start a thread: multithreading support is then back without notice, and the
+    // executable larger and slower. With `Some(false)` such a build fails to link instead.
+    def nativeMultithreading = Some(false)
     // Concurrent GC: collects on background threads, overlapping collection with
     // evaluation. On allocation-heavy configs (jrsonnet realworld suite) this is
     // ~13% faster than the default immix and collapses immix's stop-the-world
