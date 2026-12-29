@@ -8,10 +8,10 @@ import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters._
 import scala.scalajs.js.Thenable.Implicits._
-import scala.scalajs.js.annotation.{JSExport, JSExportTopLevel}
+import scala.scalajs.js.annotation.JSExport
 import scala.scalajs.js.typedarray.{ArrayBuffer, Int8Array, Uint8Array}
 
-@JSExportTopLevel("SjsonnetMain")
+@MainExport.topLevel("SjsonnetMain")
 object SjsonnetMain {
 
   /**
