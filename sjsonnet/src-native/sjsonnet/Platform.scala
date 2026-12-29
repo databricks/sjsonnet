@@ -6,7 +6,6 @@ import java.util
 import java.util.Base64
 import java.util.zip.GZIPOutputStream
 import scala.scalanative.regex.Pattern
-import scala.scalanative.unsafe.{CQuote, CString}
 import scala.annotation.nowarn
 import scala.collection.concurrent.TrieMap
 import scala.collection.mutable
@@ -486,19 +485,19 @@ object Platform {
     result.mkString("\n")
   }
 
-  private def computeHash(algorithm: CString, s: String): String =
-    Hex.encode(NativeDigest.digest(algorithm, s.getBytes(UTF_8)))
+  private def computeHash(algorithm: String, s: String): String =
+    Hex.encode(java.security.MessageDigest.getInstance(algorithm).digest(s.getBytes(UTF_8)))
 
-  def md5(s: String): String = computeHash(c"MD5", s)
+  def md5(s: String): String = computeHash("MD5", s)
 
-  def sha1(s: String): String = computeHash(c"SHA1", s)
+  def sha1(s: String): String = computeHash("SHA-1", s)
 
-  def sha256(s: String): String = computeHash(c"SHA256", s)
+  def sha256(s: String): String = computeHash("SHA-256", s)
 
-  def sha512(s: String): String = computeHash(c"SHA512", s)
+  def sha512(s: String): String = computeHash("SHA-512", s)
 
   // Same as go-jsonnet https://github.com/google/go-jsonnet/blob/2b4d7535f540f128e38830492e509a550eb86d57/builtins.go#L959
-  def sha3(s: String): String = computeHash(c"SHA3-512", s)
+  def sha3(s: String): String = computeHash("SHA3-512", s)
 
   def hashBytes(bytes: Array[Byte]): String =
     scala.util.hashing.MurmurHash3.bytesHash(bytes).toHexString
