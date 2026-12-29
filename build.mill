@@ -164,13 +164,10 @@ object sjsonnet extends Module {
     )
   }
 
-  trait SjsonnetScalaJSModule
-      extends SjsonnetCrossModule
-      with ScalaJSModule
-      with SjsonnetPublishModule {
+  trait SjsonnetScalaJSModule extends SjsonnetCrossModule with ScalaJSModule {
     def moduleDir = super.moduleDir / os.up
     def scalaJSVersion = "1.23.0"
-    val sourceDirs = Seq(
+    def sourceDirs = Seq(
       "src",
       "src-js",
       "src-jvm-js"
@@ -254,13 +251,16 @@ object sjsonnet extends Module {
   }
 
   object js extends Cross[SjsonnetJsModule](scalaVersions)
-  trait SjsonnetJsModule extends SjsonnetScalaJSModule {
+  // Only this module is published, not the Wasm one: both would have the same artifact name.
+  trait SjsonnetJsModule extends SjsonnetScalaJSModule with SjsonnetPublishModule {
+    override def sourceDirs = super.sourceDirs ++ Seq("src-js-only")
     def moduleKind = Task { ModuleKind.CommonJSModule }
     object test extends SjsonnetScalaJSTests
   }
 
   object wasm extends Cross[SjsonnetWasmModule](scalaVersions)
   trait SjsonnetWasmModule extends SjsonnetScalaJSModule {
+    override def sourceDirs = super.sourceDirs ++ Seq("src-wasm")
     def moduleKind = Task { ModuleKind.ESModule }
     def moduleSplitStyle = ModuleSplitStyle.FewestModules
     override def esFeatures = super.esFeatures().withESVersion(ESVersion.ES2022)
